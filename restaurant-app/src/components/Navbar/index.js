@@ -1,8 +1,18 @@
+import { useContext } from 'react'
+import MainContext from "../../context/MainContext"
 import './index.css'
 import { AiOutlineShoppingCart } from 'react-icons/ai'
 
 const Navbar = () => {
-    //console.log(restaurantName)
+
+
+    const { getTotalQuantity } = useContext(MainContext)
+
+
+
+    const quantity = getTotalQuantity()
+
+
     return (
         <div className="navbar-container">
             <div>
@@ -11,8 +21,8 @@ const Navbar = () => {
             <div className="navbar-part-2">
                 <div className="navbar-my-orders">My Orders</div>
 
-                <div>
-                    {' '}
+                <div className="cart-icon-container">
+                    <p className="cart-count">{quantity}</p>
                     <AiOutlineShoppingCart className="navbar-cart-icon" />
                 </div>
             </div>

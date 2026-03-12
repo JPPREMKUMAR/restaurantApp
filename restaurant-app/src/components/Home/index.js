@@ -1,14 +1,21 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
+import MainContext from "../../context/MainContext"
 import axios from 'axios'
 import { TailSpin } from 'react-loader-spinner'
 
 import './index.css'
 
+
 const Home = () => {
+    const { cartList, setCartList } = useContext(MainContext)
     const [isLoader, setIsLoader] = useState(true)
     const [restaurantDetails, setRestaurantDetails] = useState({})
     const [activeMenuCategoryId, setActiveMenuCategoryId] = useState('')
     const [activeCategoryDishes, setActiveCategoryDishes] = useState([])
+
+
+
+
 
     const getRestaurantDetails = async () => {
         try {
@@ -17,7 +24,7 @@ const Home = () => {
             )
             //console.log(response)
             const data = await response.data
-            console.log(data)
+            //console.log(data)
             const restaurantData = data.map(item => ({
                 branchName: item.branch_name,
                 nexturl: item.nexturl,
@@ -63,14 +70,16 @@ const Home = () => {
     }
     useEffect(() => {
         getRestaurantDetails()
-        //console.log(activeCategoryDishes)
+
+
+
     }, [])
 
     const onChangeCategoryDishes = presentActiveCategoryId => {
         const dishesList = restaurantDetails.tableMenuList.find(
             item => item.menu_category_id === presentActiveCategoryId,
         )
-        console.log(dishesList.category_dishes)
+        //console.log(dishesList.category_dishes)
         const presentDishes = dishesList.category_dishes.map(dish => ({
             addoCat: dish.addonCat,
             dishType: dish.dish_Type,
@@ -135,10 +144,149 @@ const Home = () => {
             dishPrice,
             dishImage,
             dishName,
+            addoCat
 
         } = item
-        //console.log(item)
+        //console.log(addoCat.length)
         //console.log(dishId, dishName)
+
+
+        let newQuantity = 0
+        for (let val of cartList) {
+            if (val.dishId === dishId) {
+                newQuantity = val.quantity
+            }
+        }
+
+
+
+        const onIncrement = () => {
+            console.log("onIncrement")
+            //console.log(item)
+
+            //
+            if (cartList.length === 0) {
+                const newCartItem = {
+                    dishAvailability,
+                    dishCalories,
+                    dishCurrency,
+                    dishDescription,
+                    dishId,
+                    dishPrice,
+                    dishImage,
+                    dishName,
+                    addoCat,
+                    quantity: 1
+
+                }
+                console.log(newCartItem)
+                const updatedCartList = [...cartList, newCartItem]
+                //console.log(updatedCartList)
+                localStorage.setItem("cartList", JSON.stringify(updatedCartList))
+
+            } else {
+                //console.log("Cart List", cartList, item)
+                const isItem = cartList.find((val) => val.dishId === item.dishId)
+                console.log(isItem)
+
+
+                if (isItem === undefined) {
+                    const newCartItem = {
+                        dishAvailability,
+                        dishCalories,
+                        dishCurrency,
+                        dishDescription,
+                        dishId,
+                        dishPrice,
+                        dishImage,
+                        dishName,
+                        addoCat,
+                        quantity: 1
+
+                    }
+                    //console.log(newCartItem)
+                    const updatedCartList = [...cartList, newCartItem]
+                    //console.log(updatedCartList)
+                    localStorage.setItem("cartList", JSON.stringify(updatedCartList))
+                    setCartList(updatedCartList)
+
+
+                } else {
+
+                    let newUpdatedCartList = []
+                    for (let val of cartList) {
+                        if (val.dishId === item.dishId) {
+                            console.log("need to update quantity")
+                            const newCartItem = {
+                                dishAvailability: val.dishAvailability,
+                                dishCalories: val.dishCalories,
+                                dishCurrency: val.dishCurrency,
+                                dishDescription: val.dishDescription,
+                                dishId: val.dishId,
+                                dishPrice: val.dishPrice,
+                                dishImage: val.dishImage,
+                                dishName: val.dishName,
+                                addoCat: val.addocat,
+                                quantity: val.quantity + 1
+
+                            }
+                            console.log(newCartItem)
+                            newUpdatedCartList = [...newUpdatedCartList, newCartItem]
+
+                        } else {
+                            newUpdatedCartList = [...newUpdatedCartList, val]
+                        }
+                    }
+
+                    localStorage.setItem("cartList", JSON.stringify(newUpdatedCartList))
+                    setCartList(newUpdatedCartList)
+
+
+                }
+            }
+        }
+
+        const onDecrement = () => {
+            //console.log(newQuantity)
+            if (newQuantity > 0) {
+                console.log("quantity will be decremented")
+
+                let newUpdatedCartList = []
+                for (let val of cartList) {
+                    if (val.dishId === item.dishId) {
+                        console.log("need to update quantity")
+
+                        const newCartItem = {
+                            dishAvailability: val.dishAvailability,
+                            dishCalories: val.dishCalories,
+                            dishCurrency: val.dishCurrency,
+                            dishDescription: val.dishDescription,
+                            dishId: val.dishId,
+                            dishPrice: val.dishPrice,
+                            dishImage: val.dishImage,
+                            dishName: val.dishName,
+                            addoCat: val.addocat,
+                            quantity: val.quantity - 1
+
+                        }
+                        console.log(newCartItem.quantity)
+                        if (newCartItem.quantity > 0) {
+                            newUpdatedCartList = [...newUpdatedCartList, newCartItem]
+                        }
+
+
+                    } else {
+                        newUpdatedCartList = [...newUpdatedCartList, val]
+                    }
+                }
+
+                localStorage.setItem("cartList", JSON.stringify(newUpdatedCartList))
+                setCartList(newUpdatedCartList)
+
+            }
+        }
+
+
         return (
             <li key={dishId} className="li-dish-item">
                 <div className="dish-part-1">
@@ -165,11 +313,11 @@ const Home = () => {
 
                         {dishAvailability ? (
                             <div className="quantity-container">
-                                <button type="button" className="button-increment">
+                                <button type="button" className="button-increment" onClick={onDecrement}>
                                     -
                                 </button>
-                                <p className="counter">0</p>
-                                <button type="button" className="button-increment">
+                                <p className="counter">{newQuantity}</p>
+                                <button type="button" className="button-increment" onClick={onIncrement}>
                                     +
                                 </button>
                             </div>
@@ -178,6 +326,10 @@ const Home = () => {
                                 <p className="error-message">Not available</p>
                             </div>
                         )}
+
+                        {
+                            addoCat.length > 0 && <p className="cust-avl">Customizations available</p>
+                        }
                     </div>
                 </div>
                 <div className="dish-part-2">

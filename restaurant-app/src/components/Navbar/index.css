@@ -10,9 +10,10 @@
     font-size: 26px;
 }
 
+
 .navbar-cart-icon {
-    width: 30px;
-    height: 30px;
+    width: 34px;
+    height: 34px;
     color: #33322e;
 }
 
@@ -45,4 +46,24 @@
     .navbar-my-orders {
         display: block;
     }
+}
+
+
+.cart-count {
+    margin: 0px;
+    padding: 0px;
+    text-align: center;
+    font-size: 14px;
+    background-color: #f54257;
+    background-size: cover;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    font-size: 10px;
+    position: relative;
+    left: 20px;
+    top: 10px;
+    color: #ffffff;
+    font-weight: bold;
+
 }

@@ -1,0 +1,48 @@
+.navbar-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+}
+
+.navbar-heading {
+    font-weight: bold;
+    font-size: 26px;
+}
+
+.navbar-cart-icon {
+    width: 30px;
+    height: 30px;
+    color: #33322e;
+}
+
+.navbar-cart-size-container {
+    display: flex;
+    justify-content: flex-end;
+    height: 20px;
+}
+
+.navbar-cart-size {
+    background-color: red;
+    background-size: cover;
+}
+
+.navbar-part-2 {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.navbar-my-orders {
+    display: none;
+}
+
+@media screen and (min-width: 576px) {
+    .navbar-container {
+        padding: 40px;
+    }
+
+    .navbar-my-orders {
+        display: block;
+    }
+}
